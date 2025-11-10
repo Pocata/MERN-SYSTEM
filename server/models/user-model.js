@@ -1,20 +1,20 @@
 const mongoose = require("mongoose");
-const { Sechma } = mongoose;
+const { Schema } = mongoose;
 const bcrypt = require("bcrypt");
 
 const userSchema = new Schema({
   username: {
     type: String,
     required: true,
-    minlenght: 3,
+    minlength: 3,
     maxlength: 50,
     unique: true,
   },
   email: {
     type: String,
     required: true,
-    minlenght: 6,
-    mzxlength: 50,
+    minlength: 6,
+    maxlength: 50,
     unique: true,
   },
   password: {
@@ -27,7 +27,7 @@ const userSchema = new Schema({
     required: true,
   },
   date: {
-    tupe: Date,
+    type: Date,
     default: Date.now,
   },
 });
@@ -36,8 +36,8 @@ const userSchema = new Schema({
 userSchema.methods.isStudent = function () {
   return this.role == "student";
 };
-userSchema.methods.isIsntructor = function () {
-  return this.role == "intructor";
+userSchema.methods.isInstructor = function () {
+  return this.role == "instructor";
 };
 userSchema.methods.comparePassword = async function (password, cb) {
   let result = await bcrypt.compare(password, this.password); //password使用者輸入,this.password資料庫的password
