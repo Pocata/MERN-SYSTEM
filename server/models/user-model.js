@@ -40,8 +40,13 @@ userSchema.methods.isInstructor = function () {
   return this.role == "instructor";
 };
 userSchema.methods.comparePassword = async function (password, cb) {
-  let result = await bcrypt.compare(password, this.password); //password使用者輸入,this.password資料庫的password
-  return cb(null, result);
+  let result;
+  try {
+    result = await bcrypt.compare(password, this.password); //password使用者輸入,this.password資料庫的password
+    return cb(null, result);
+  } catch (e) {
+    return cb(e, result);
+  }
 };
 
 //mongoose middlewares

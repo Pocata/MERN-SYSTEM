@@ -13,7 +13,7 @@ const registerValidation = (data) => {
 const loginValidation = (data) => {
   const schema = Joi.object({
     email: Joi.string().min(6).max(50).required().email(),
-    pssword: Joi.string().min(6).max(255).required(),
+    password: Joi.string().min(6).max(255).required(),
   });
   return schema.validate(data);
 };

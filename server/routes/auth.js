@@ -1,16 +1,21 @@
 const router = require("express").Router();
+//Joi Objects
 const registerValidation = require("../validation").registerValidation;
 const loginValidation = require("../validation").loginValidation;
+//mongo models
 const User = require("../models").user;
+
+const jwt = require("jsonwebtoken");
+
 router.use((req, res, next) => {
   console.log("正在接收一個跟auth有關的請求");
   next();
 });
-
+//測試api
 router.get("/testAPI", (req, res) => {
   return res.send("成功連結auth router...");
 });
-
+//註冊使用者
 router.post("/register", async (req, res) => {
   console.log("註冊使用者");
   //確認數據是否規範
@@ -33,5 +38,35 @@ router.post("/register", async (req, res) => {
   } catch (e) {
     return res.status(500).send("無法儲存使用者");
   }
+});
+//
+router.post("/login", async (req, res) => {
+  console.log("登入使用者");
+  //確認數據是否規範
+  let { error } = loginValidation(req.body);
+  if (error) return res.status(400).send(error.details[0].message);
+
+  //確認信箱是被註冊
+  const foundUser = await User.findOne({ email: req.body.email });
+  if (!foundUser)
+    return res.status(401).send("無法找到使用者請確認信箱是否正確");
+  foundUser.comparePassword(req.body.password, (err, isMatch) => {
+    if (err) return res.status(500).send(err);
+    if (isMatch) {
+      //製作json web token
+      const tokenObject = {
+        _id: foundUser._id,
+        email: foundUser.email,
+      };
+      const token = jwt.sign(tokenObject, process.env.PASSPORT_SECRET);
+      return res.send({
+        message: "成功登入",
+        token: "JWT " + token,
+        user: foundUser,
+      });
+    } else {
+      return res.status(401).send("密碼錯誤");
+    }
+  });
 });
 module.exports = router;
