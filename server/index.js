@@ -7,8 +7,7 @@ const authRoute = require("./routes").auth;
 const courseRoute = require("./routes").course;
 const passport = require("passport");
 require("./config/passport")(passport);
-
-app.use(passport.initialize());
+const cors = require("cors");
 
 //連結到 mongodb
 mongoose
@@ -21,9 +20,10 @@ mongoose
   });
 
 //middleLewares
+app.use(passport.initialize());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
+app.use(cors());
 app.use("/api/user", authRoute);
 //course route 應該被jwt保護
 //如過reques header 內部沒有jwt 則request就會被視為unauthorized
