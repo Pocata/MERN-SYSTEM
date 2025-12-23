@@ -1,3 +1,5 @@
+const { course } = require("../models");
+
 const router = require("express").Router();
 const Course = require("../models").course;
 const courseValidation = require("../validation").courseValidation;
@@ -16,6 +18,22 @@ router.get("/", async (req, res) => {
   } catch (e) {
     return res.status(500).send(e);
   }
+});
+//用講師id尋找課程
+router.get("/instructor/:_instructor_id", async (req, res) => {
+  let { _instructor_id } = req.params;
+  let coursesFound = await Course.find({ instructor: _instructor_id })
+    .populate("instructor", ["username", "email"])
+    .exec();
+  return res.send(coursesFound);
+});
+//用學生id來尋找註冊過的課程
+router.get("/student/:_student_id", async (req, res) => {
+  let { _student_id } = req.params;
+  let coursesFound = await Course.find({ students: _student_id })
+    .populate("instructor", ["username", "email"])
+    .exec();
+  return res.send(coursesFound);
 });
 
 //用課程id尋找課程
