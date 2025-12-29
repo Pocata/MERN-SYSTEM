@@ -61,7 +61,11 @@ const CourseComponent = ({ currentUser, setCurrentUser }) => {
         <div style={{ display: "flex", flexWrap: "wrap" }}>
           {courseData.map((course) => {
             return (
-              <div className="card" style={{ width: "18rem", margin: "1rem" }}>
+              <div
+                key={course._id}
+                className="card"
+                style={{ width: "18rem", margin: "1rem" }}
+              >
                 <h5 className="card-title">課程名稱:{course.title}</h5>
                 <p style={{ margin: "0.5rem 0rem" }} className="card-text">
                   {course.description}

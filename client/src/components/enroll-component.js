@@ -2,8 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CourseService from "../services/course.service";
 
-const EnrollComponent = (props) => {
-  let { currentUser, setCurrentUser } = props;
+const EnrollComponent = ({ currentUser, setCurrentUser }) => {
   const navigate = useNavigate();
   let [searchInput, setSearchInput] = useState("");
   let [searchResult, setSearchResult] = useState(null);
@@ -13,7 +12,8 @@ const EnrollComponent = (props) => {
   const handleChangeInput = (e) => {
     setSearchInput(e.target.value);
   };
-  const handleSearch = () => {
+  const handleSearch = (e) => {
+    e.preventDefault();
     CourseService.getCourseByName(searchInput)
       .then((data) => {
         console.log(data);
@@ -38,30 +38,32 @@ const EnrollComponent = (props) => {
     <div style={{ padding: "3rem" }}>
       {!currentUser && (
         <div>
-          <p>You must login first before searching for courses.</p>
+          <p>在發布新課程之前，您必須先登錄。</p>
           <button
             className="btn btn-primary btn-lg"
             onClick={handleTakeToLogin}
           >
-            Take me to login page.
+            帶我進入登錄頁面。
           </button>
         </div>
       )}
       {currentUser && currentUser.user.role == "instructor" && (
         <div>
-          <h1>Only students can enroll in courses.</h1>
+          <p>只有學生可以註冊新課程。</p>
         </div>
       )}
       {currentUser && currentUser.user.role == "student" && (
         <div className="search input-group mb-3">
-          <input
-            onChange={handleChangeInput}
-            type="text"
-            className="form-control"
-          />
-          <button onClick={handleSearch} className="btn btn-primary">
-            Search
-          </button>
+          <form onSubmit={handleSearch}>
+            <input
+              onChange={handleChangeInput}
+              type="text"
+              className="form-control"
+            />
+            <button type="submit" className="btn btn-primary">
+              Search
+            </button>
+          </form>
         </div>
       )}
       {currentUser && searchResult && searchResult.length != 0 && (
@@ -73,6 +75,7 @@ const EnrollComponent = (props) => {
                 <h5 className="card-title">課程名稱：{course.title}</h5>
                 <p className="card-text">{course.description}</p>
                 <p>價格: {course.price}</p>
+                <p>講師：{course.instructor.username}</p>
                 <p>目前的學生人數: {course.students.length}</p>
                 <a
                   href="#"
