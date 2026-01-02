@@ -49,6 +49,7 @@ class CourseService {
       },
     });
   }
+  //利用課程名稱搜尋課程
   getCourseByName(name) {
     let token;
     if (localStorage.getItem("user")) {
@@ -61,6 +62,24 @@ class CourseService {
         Authorization: token,
       },
     });
+  }
+  //註冊課程
+  enroll(_id) {
+    let token;
+    if (localStorage.getItem("user")) {
+      token = JSON.parse(localStorage.getItem("user")).token;
+    } else {
+      token = "";
+    }
+    return axios.post(
+      API_URL + "/enroll/" + _id,
+      {},
+      {
+        headers: {
+          Authorization: token,
+        },
+      }
+    );
   }
 }
 

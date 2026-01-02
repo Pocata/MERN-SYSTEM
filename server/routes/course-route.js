@@ -85,7 +85,16 @@ router.post("/", async (req, res) => {
     return res.status(500).send("無法創建課程");
   }
 });
-
+//讓學生透過課程id註冊課程
+router.post("/enroll/:_id", async (req, res) => {
+  let { _id } = req.params;
+  try {
+    let course = await Course.findOne({ _id });
+    course.students.push(req.user._id);
+    await course.save();
+    res.send("註冊完成");
+  } catch (e) {}
+});
 //更改課程
 router.patch("/:_id", async (req, res) => {
   //驗證數據符合規範
